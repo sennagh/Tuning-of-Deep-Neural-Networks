@@ -58,4 +58,41 @@ step_embedding_column(matches(embeddingVars), dimension = embeddingDim)
 specGeneric_prep <- fit(specGeneric)
 specList <- genericDataPrep(data = data, batch_size = batch_size)
 
-#Page 
+#Page 246
+kerasConf <- getKerasConf()
+kerasConf$clearSession <- TRUE
+kerasConf$verbose <- 0
+cfg <- getModelConf(model = "dl")
+
+#Page 248 & 249
+layer <-
+layer_dense_features(
+feature_columns = dense_features(specList$specGeneric_prep)
+)
+specList$train_ds_generic %>%
+reticulate::as_iterator() %>%
+reticulate::iter_next() %>%
+layer()
+with(tf$device("/cpu:0"), {
+historyD <-
+model %>%
+fit(dataset_use_spec(specList$train_ds_generic,
+spec = specList$specGeneric_prep
+),
+epochs = 25,
+validation_data =
+dataset_use_spec(
+specList$val_ds_generic,
+specList$specGeneric_prep
+),
+verbose = 0
+)
+})
+
+#Page 251
+model %>%
+evaluate(specList$test_ds_generic %>%
+dataset_use_spec(specList$specGeneric_prep), verbose = 0)
+
+#Page 252
+startCensusRun(model = "dl")
